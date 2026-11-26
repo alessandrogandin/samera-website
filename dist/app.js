@@ -5,13 +5,23 @@ const nav = document.querySelector('#nav');
 menu.hidden = false;
 nav.classList.add('collapsible');
 
+const services = nav.querySelector('.nav-services');
+document.addEventListener('click', event => {
+  if (!services.contains(event.target)) services.open = false;
+});
 function setMenu(open) {
+  if (!open) services.open = false;
   menu.setAttribute('aria-expanded', String(open));
   menu.textContent = open ? 'Chiudi' : 'Menu';
   nav.classList.toggle('open', open);
 }
 menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') === 'false'));
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && services.open) {
+    services.open = false;
+    services.querySelector('summary').focus();
+    return;
+  }
   if (event.key === 'Escape' && nav.classList.contains('open')) {
     setMenu(false);
     menu.focus();
