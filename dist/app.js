@@ -5,63 +5,99 @@ const nav = document.querySelector('#nav');
 menu.hidden = false;
 nav.classList.add('collapsible');
 
-const services = nav.querySelector('.nav-services');
-document.addEventListener('click', event => {
-  if (!services.contains(event.target)) services.open = false;
-});
+
 function setMenu(open) {
-  if (!open) services.open = false;
   menu.setAttribute('aria-expanded', String(open));
   menu.textContent = open ? 'Chiudi' : 'Menu';
   nav.classList.toggle('open', open);
 }
-menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') === 'false'));
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && services.open) {
-    services.open = false;
-    services.querySelector('summary').focus();
-    return;
-  }
-  if (event.key === 'Escape' && nav.classList.contains('open')) {
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target)) setMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) {
     setMenu(false);
     menu.focus();
   }
 });
-window.matchMedia('(min-width: 701px)').addEventListener('change', () => setMenu(false));
+window.matchMedia('(min-width: 901px)').addEventListener('change', () => setMenu(false));
 document.querySelector('#year').textContent = new Date().getFullYear();
 
-const gallery = document.querySelector('.folio');
-if (gallery) {
-  const images = [
-    ['samera-compact-machine-dusty.webp', 'Concept di piegalamiera da banco', 'Macchina piegalamiera compatta su un banco da lavoro'],
-    ['samera-engineering-dusty.webp', 'Meccanica ed elettronica integrate', 'Dettaglio di una scheda elettronica montata in un componente di alluminio'],
-    ['samera-robot.webp', 'Concept di cella robotizzata', 'Braccio robotico industriale con pinza sopra un componente meccanico']
-  ];
-  let current = 0;
-  gallery.querySelector('.folio-controls').hidden = false;
-  gallery.querySelectorAll('[data-slide]').forEach(button => button.addEventListener('click', () => {
-    current = (current + Number(button.dataset.slide) + images.length) % images.length;
-    const [filename, caption, alt] = images[current];
-    const photo = document.querySelector('#folio-image');
-    photo.src = 'assets/' + filename;
-    photo.alt = alt;
-    document.querySelector('#folio-caption').textContent = caption;
-    document.querySelector('#folio-count').textContent = '0' + (current + 1) + ' / 03';
-  }));
-
-  // Preserve bookmarks from the original one-page site.
-  const destinations = {
-    soluzioni: 'soluzioni.html', metodo: 'metodo.html', design: 'metodo.html',
-    make: 'metodo.html', connect: 'metodo.html', contatti: 'contatti.html', progetto: 'contatti.html'
-  };
-  function followBookmark() {
-    const destination = destinations[location.hash.slice(1)];
-    if (typeof destination === 'string') location.replace(destination + location.hash);
+if (document.body.classList.contains('homepage')) {
+  if (['#design','#make','#connect','#metodo'].includes(location.hash)) {
+    location.replace('metodo.html'+location.hash);
   }
-  followBookmark();
-  window.addEventListener('hashchange', followBookmark);
-}
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  function selectTab(selected) {
+    for (const tab of tabs) {
+      const active = selected === tab;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+  }
+  tabs.forEach((tab,i) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', event => {
+      const each = {ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1};
+      if (!Object.hasOwn(each,event.key)) return;
+      event.preventDefault();
+      const next = tabs[(each[event.key]+tabs.length)%tabs.length];
+      selectTab(next);
+      next.focus();
+    });
+  });
+  selectTab(tabs[0]);
+  tabs[0].parentNode.hidden = false;
+  const sections = [...nav.querySelectorAll('a')].map(a=>[a,document.querySelector(a.hash)]);
+  function highlight() {
+    sections.forEach(([a,section]) => {
+      const bounds = section.getBoundingClientRect();
+      a.classList.toggle('active',bounds.top < 150 && bounds.bottom >= 150);
+    });
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
 
+  const dialog = document.querySelector('#explorer');
+  const steps = [...dialog.querySelectorAll('.steps button')];
+  const panels = [...dialog.querySelectorAll('.stage')];
+  const status = dialog.querySelector('#model-state');
+  let model, loading, stage = 0;
+  function showStage(n) {
+    stage = n;
+    steps.forEach((step,i) => {
+      step.setAttribute('aria-pressed',String(i===n));
+      panels[i].hidden = i!==n;
+    });
+    model?.focus(n);
+  }
+  steps.forEach((button,i)=>button.onclick = ()=>showStage(i));
+  dialog.querySelectorAll('[data-stage]').forEach(button => button.onclick = () => {
+    showStage(Number(button.dataset.stage));
+    steps[stage].focus({preventScroll:true});
+  });
+  dialog.querySelector('.dialog-close').onclick = () => dialog.close();
+  dialog.addEventListener('close',()=>model?.stop());
+  document.querySelectorAll('[data-explore]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      showStage(Number(button.dataset.explore));
+      if (model) return;
+      try {
+        loading ??= import('./model.js').then(module=>module.createViewer(dialog));
+        model = await loading;
+        if (dialog.open) model.focus(stage,true);
+      } catch {
+        loading = null;
+        status.textContent = 'Vista illustrata · Seleziona le tre fasi';
+      }
+    });
+  });
+}
 const filters = document.querySelectorAll('[data-filter]');
 if (filters.length) document.querySelector('#filter-panel').hidden = false;
 filters.forEach(button => button.addEventListener('click', () => {
@@ -74,6 +110,8 @@ filters.forEach(button => button.addEventListener('click', () => {
 const interest = document.querySelector('[name=interest]');
 if (interest) {
   const interests = {
+    produzione:'Produzione industriale', stampa:'Stampa 3D', nfc:'Tag NFC',
+    software:'Software e IT', integrata:'Soluzione integrata',
     monitoraggio: 'Monitoraggio di macchine e processi',
     connessione: 'IoT e macchine connesse', qualita: 'AI e controllo qualità', automazione: 'Automazione su misura'
   };

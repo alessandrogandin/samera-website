@@ -8,7 +8,7 @@
   let returnFocus = null;
   let expiryTimer;
 
-  document.body.insertAdjacentHTML('beforeend', `
+  document.querySelector('.site-footer').insertAdjacentHTML('beforebegin', `
     <section id="cookie-banner" class="cookie-banner" aria-labelledby="cookie-banner-title" hidden>
       <div class="cookie-banner-copy">
         <p class="cookie-eyebrow">LA TUA PRIVACY</p>

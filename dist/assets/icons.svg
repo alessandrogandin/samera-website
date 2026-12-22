@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13 22 7.5M12 13V22"/></symbol>
+<symbol id="mill" viewBox="0 0 40 40"><path d="M10 3H30M12 3V13L16 18H24L28 13V3M12 12H28M17 18V22L20 26L23 22V18M3 30H37V36H3ZM7 30V23H12M33 30V23H28M10 18L13 21M30 18L27 21"/></symbol>
+<symbol id="printer" viewBox="0 0 40 40"><path d="M5 36V4H35V36ZM5 11H35M15 11V16L20 19L25 16V11M10 31H30M12 31V25L20 21L28 25V31M12 25L20 29L28 25M20 29V31"/></symbol>
+<symbol id="nfc" viewBox="0 0 40 40"><path d="M6 17Q8 20 6 23M13 12Q18 20 13 28M20 8Q28 20 20 32M27 4Q38 20 27 36"/></symbol>
+<symbol id="code" viewBox="0 0 40 40"><path d="M12 10 2 20 12 30M28 10 38 20 28 30M24 5 16 35"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M4 13c-5-7 20-8 17 0-1 3-10 5-15 2m4-3-4 3 3 4"/></symbol>
+</svg>

@@ -3,91 +3,160 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Samera — Design. Make. Connect.</title>
-  <meta name="description" content="Studio di progettazione meccanica e software per le PMI. Macchine, prototipi e prodotti connessi.">
-  <meta property="og:title" content="Samera — Design. Make. Connect.">
-  <meta property="og:description" content="Studio di progettazione meccanica e software per le PMI. Macchine, prototipi e prodotti connessi.">
-  <meta name="theme-color" content="#3b454c">
+  <title>Samera | Dalla materia al dato</title>
+  <meta name="description" content="Lavorazioni meccaniche, stampa 3D, tag NFC e Hyperware, la divisione software di Samera. Dal pezzo su misura ai sistemi gestionali.">
+  <meta property="og:title" content="Samera | Dalla materia al dato">
+  <meta property="og:description" content="Lavorazioni meccaniche, stampa 3D, tag NFC e Hyperware, la divisione software di Samera. Dal pezzo su misura ai sistemi gestionali.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b121a">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script defer src="cookie-consent.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="brief.js"></script>
 </head>
-<body>
+<body class="homepage" id="home">
 <a href="#main" class="skip-link">Vai al contenuto</a>
 <header class="mast">
-  <div class="shell mast-inner">
-    <a class="brand" href="index.html" aria-label="Samera, homepage"><img src="assets/samera-logo.svg" width="180" height="30" alt="Samera"></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
-    <nav id="nav" aria-label="Navigazione principale">
-        <a href="index.html" aria-current="page">Studio</a>
-        <details class="nav-services">
-          <summary>Servizi</summary>
-          <div class="service-links">
-            <a href="index.html#competenze">Progettazione e integrazione</a>
-            <a href="stampa-3d.html">Stampa 3D</a>
-          </div>
-        </details>
-        <a href="soluzioni.html">Soluzioni</a>
-        <a href="metodo.html">Metodo</a>
-        <a href="contatti.html">Contatti</a>
-    </nav>
-  </div>
+ <div class="shell mast-inner">
+  <a class="brand" href="index.html" aria-label="Samera, homepage"><img src="assets/samera-logo-light.svg" width="180" height="30" alt="Samera"></a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+  <nav id="nav" aria-label="Navigazione principale">
+   <a href="#produzione">Produzione</a>
+<a href="#stampa-3d">Stampa 3D</a>
+<a href="#nfc">NFC</a>
+<a href="#software">Hyperware</a>
+<a href="#soluzioni">Soluzioni</a>
+
+  </nav>
+  <a class="button" href="#contatti">Contattaci</a>
+ </div>
 </header>
 <main id="main">
-<section class="opening shell" aria-labelledby="hero-title">
-  <div class="opening-copy">
-    <p class="kicker">Studio di ingegneria</p>
-    <h1 id="hero-title">La meccanica<br> incontra il<br><em>software.</em></h1>
-    <p class="summary">Progettiamo macchine e prodotti connessi per le piccole e medie imprese, dal primo disegno al prototipo.</p>
-    <a href="soluzioni.html" class="button">Esplora le soluzioni</a>
+<section class="hero night" aria-labelledby="headline">
+ <img class="hero-art" src="assets/materia.jpg" alt="Vista esplosa di un giunto in metallo con inserto azzurro e tag NFC" width="1860" height="846" fetchpriority="high">
+ <div class="shell hero-inner">
+  <div class="hero-copy">
+   <p class="kicker">Design. Make. Connect.</p>
+   <h1 id="headline">Dalla materia<br><em>al dato.</em></h1>
+   <p class="lead">Lavoriamo il metallo e stampiamo in 3D. Con i tag NFC e il software di Hyperware, ogni pezzo può aprire la sua scheda tecnica.</p>
+   <div class="actions"><button type="button" data-explore class="button" hidden aria-haspopup="dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#cube"/></svg>Esplora in 3D</button><a href="#soluzioni" class="secondary">Scopri le soluzioni</a></div>
   </div>
-  <figure class="folio" aria-label="Galleria di concept industriali">
-    <img id="folio-image" src="assets/samera-compact-machine-dusty.webp" width="1920" height="1080" alt="Macchina piegalamiera compatta su un banco da lavoro" fetchpriority="high">
-    <figcaption><span aria-live="polite"><span class="counter" id="folio-count">01 / 03</span> <span id="folio-caption">Concept di piegalamiera da banco</span></span>
-    <span class="folio-controls" hidden><button type="button" data-slide="-1" aria-label="Immagine precedente">‹</button><button type="button" data-slide="1" aria-label="Immagine successiva">›</button></span></figcaption>
-  </figure>
+ </div>
 </section>
-<section id="visione" class="studio-note">
-  <div class="shell studio-layout">
-    <h2 class="kicker">Lo studio</h2>
-    <div><h3>Partiamo dal lavoro<br><em>di ogni giorno.</em></h3><p>Un processo da semplificare, una macchina da migliorare, un dato da rendere utile. Samera unisce progettazione meccanica e informatica per dare forma a prodotti di nicchia attorno a esigenze concrete.</p></div>
+<nav class="capabilities" id="competenze" aria-label="Competenze"><div class="shell strip"><a href="#produzione"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#mill"/></svg><div><strong>Produzione</strong><span>Meccanica di precisione</span></div></a>
+<a href="#stampa-3d"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#printer"/></svg><div><strong>Stampa 3D</strong><span>Prototipi e piccole serie</span></div></a>
+<a href="#nfc"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#nfc"/></svg><div><strong>Tag NFC</strong><span>Identificazione digitale</span></div></a>
+<a href="#software"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#code"/></svg><div><strong>Hyperware</strong><span>Software e sistemi IT</span></div></a>
+</div></nav>
+<dialog id="explorer" aria-labelledby="view-title" class="explorer night">
+ <button class="dialog-close" aria-label="Chiudi esperienza 3D" autofocus>×</button>
+ <div class="experience">
+  <div class="viewport">
+   <img id="model-poster" src="assets/materia.jpg" alt="Vista esplosa del giunto con inserto e tag NFC">
+   <div id="canvas-host"></div>
+   <div class="model-controls" hidden>
+    <button id="rotate" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#rotate"/></svg>Ruota</button>
+    <button id="assemble" aria-pressed="false">Assembla</button>
+    <button id="reset">Ripristina</button>
+   </div>
+   <span id="model-state" role="status">Apertura del modello 3D…</span>
   </div>
-</section>
-<section class="shell practice block" id="competenze" aria-labelledby="practice-title">
-  <div class="practice-photo"><img src="assets/samera-engineering-dusty.webp" alt="Dettaglio di un componente in alluminio con scheda elettronica integrata" loading="lazy"></div>
-  <div><h2 id="practice-title">Le competenze</h2>
-    <dl class="practice-list">
-      <div><dt>Design</dt><dd>Progettazione meccanica e sviluppo di prodotto, dall’esigenza al primo prototipo.</dd></div>
-      <div><dt>Make</dt><dd>Costruzione e integrazione di hardware, elettronica e software in un unico sistema.</dd></div>
-      <div><dt>Connect</dt><dd>Sensori, connettività e intelligenza artificiale per trasformare i segnali delle macchine in informazioni utili.</dd></div>
-    </dl><a class="line-link" href="metodo.html">Come lavoriamo</a>
+  <div class="tour">
+   <p class="kicker">Esempio interattivo</p>
+   <h2 id="view-title">Un giunto connesso.</h2>
+   <div class="steps" role="group" aria-label="Fase del percorso">
+    <button aria-pressed="true">Pezzo</button><button aria-pressed="false">Tag NFC</button><button aria-pressed="false">Dati</button>
+   </div>
+   <div aria-live="polite">
+    <div class="stage"><h3>Metallo e polimero</h3><p>Le flange metalliche racchiudono un inserto stampato in 3D. Possiamo provare l’accoppiamento dei pezzi prima di realizzare la serie.</p><button class="button" data-stage="1">Scopri il tag NFC</button></div>
+    <div class="stage" hidden><h3>L’identità del pezzo</h3><p>Il tag alloggiato nell’inserto richiama la scheda del giunto. Simula la lettura con uno smartphone compatibile.</p><button class="button" data-stage="2"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#nfc"/></svg>Simula la lettura</button></div>
+    <div class="stage" hidden><h3>Scheda del componente</h3><dl class="spec"><div><dt>Codice</dt><dd>GT-024</dd></div><div><dt>Revisione</dt><dd>03</dd></div><div><dt>Flange</dt><dd>Alluminio</dd></div><div><dt>Inserto</dt><dd>Polimero</dd></div></dl><p>In questo esempio Hyperware collega il tag al gestionale per mostrare la revisione corretta.</p></div>
+   </div>
   </div>
+ </div>
+</dialog>
+<section id="produzione" class="shell section split">
+ <div>
+  <p class="kicker">Produzione industriale</p>
+  <h2>Partiamo dal pezzo.</h2>
+  <p class="lead">Portaci un disegno, un campione o un problema di montaggio. Scegliamo insieme materiali, finiture e lavorazioni in base a come userai il pezzo.</p>
+  <div class="topics">
+   <details class="topic" open><summary>Meccanica di precisione</summary><p>Lavoriamo alluminio e materie plastiche. Con pantografatura, taglio, foratura e incisione realizziamo particolari meccanici su misura.</p></details>
+
+   <details class="topic"><summary>Laser e marcatura</summary><p>Tagliamo e marchiamo al laser targhe identificative, segnacavi, pannelli di comando e quadri sinottici.</p></details>
+
+   <details class="topic"><summary>Attrezzature e materiali</summary><p>Realizziamo dime, stampi e supporti per la produzione e il montaggio. Tagliamo lastre e combiniamo materiali diversi nello stesso progetto.</p></details>
+
+   <details class="topic"><summary>Stampa UV e grafica</summary><p>Dalla preparazione del file alla stampa digitale su superfici rigide, realizziamo etichette adesive, espositori e oggetti personalizzati.</p></details>
+
+  </div>
+ </div>
+ <img class="editorial" loading="lazy" src="assets/banco.jpg" alt="Supporto metallico lavorato, custodia stampata e tag sul banco" width="1536" height="1024">
 </section>
-<section class="shell editorial-feature" aria-labelledby="sensor-title">
-  <div><p class="kicker">Esempio di progettazione</p><h2 id="sensor-title">Un sensore da montare su una macchina esistente</h2></div>
-  <div><p>Immagina di voler contare i pezzi in uscita da una macchina. Prima di scegliere il sensore, conviene guardare il pezzo nel punto in cui passa. Due pezzi ravvicinati risultano distinguibili? L’operatore deve poter raggiungere quella zona per la pulizia?</p>
-  <p>Una staffa stampata in 3D permette di provare la posizione sul banco. Facendo passare una sequenza di pezzi contati a mano si può confrontare il totale con quello registrato dal software. Se i conteggi divergono, la prova aiuta a capire se intervenire sul fissaggio, sulla lettura o sulla logica di conteggio.</p>
-  <a class="line-link" href="soluzioni.html">Esplora gli ambiti applicativi</a></div>
+<section class="pale" id="stampa-3d"><div class="shell section split reverse">
+ <div><p class="kicker">Progettazione e stampa 3D</p><h2>Prima di farne cento,<br>proviamone uno.</h2>
+ <p class="lead">Un foro da spostare, un cavo che sfiora il coperchio, un incastro troppo stretto. Con un prototipo sul banco puoi correggere il modello prima di avviare la serie.</p>
+ <p>Progettiamo e stampiamo dime, adattatori, supporti e ricambi. Se serve un tag NFC, disegniamo anche la sua sede.</p>
+ <div class="actions"><a class="button" href="stampa-3d.html">Stampa 3D e preventivi</a></div></div>
+ <img class="editorial" loading="lazy" src="assets/stampa.jpg" alt="Stampante 3D in fase di realizzazione di un componente in polimero" width="1536" height="1024">
+</div></section>
+<section class="night" id="nfc"><div class="shell section split">
+ <div><p class="kicker">Tag NFC programmati</p><h2>Avvicina il telefono.<br><em>Ritrova il manuale.</em></h2>
+ <p class="lead">Sei davanti a una macchina ferma. Quale delle tre versioni del manuale ti serve? Un tag NFC sulla targa può aprire direttamente quella giusta.</p>
+ <p>Scegliamo il tag in base al materiale e alla posizione. Lo programmiamo in un ambiente dedicato e verifichiamo la lettura con un dispositivo compatibile. Può rimandare a una scheda tecnica, a un portale o a una richiesta di assistenza.</p>
+ <div class="actions"><button class="button" data-explore="1" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#nfc"/></svg>Prova la lettura</button></div></div>
+ <img class="editorial" loading="lazy" src="assets/tag.jpg" alt="Smartphone vicino al tag NFC inserito nel corpo della macchina" width="1536" height="1024">
+</div></section>
+<section id="software" class="shell section">
+ <div class="split align-top">
+  <div><p class="kicker">Software e IT</p><h2>Hyperware<span>.</span></h2>
+  <p class="lead">Hyperware è la divisione software di Samera. Collega l’officina al gestionale, al magazzino e a chi segue il cliente.</p>
+  <p>Immagina che un tecnico segnali un guasto dal tag di una macchina. Possiamo far arrivare all’assistenza la foto, la matricola e il riferimento alla commessa in un’unica richiesta.</p></div>
+  <div class="topics"><details class="topic" open><summary>ERP Microsoft Dynamics 365</summary><p>Affianchiamo le aziende nell’analisi dei processi, nella migrazione dei dati e nella configurazione di Business Central, Finance e Supply Chain Management. Sviluppiamo estensioni e formiamo chi le usa.</p></details>
+<details class="topic"><summary>CRM e assistenza</summary><p>Con Dynamics 365 Sales e Customer Service colleghiamo opportunità commerciali, informazioni sui clienti e richieste di assistenza.</p></details>
+<details class="topic"><summary>Applicazioni e Power Platform</summary><p>Sviluppiamo applicazioni web e mobile, estensioni e soluzioni con Power Apps per portare i dati aziendali dove si lavora.</p></details>
+<details class="topic"><summary>Integrazione industriale</summary><p>Definiamo come scambiare dati fra dispositivi, linee di produzione e gestionale, dalle informazioni di commessa agli avanzamenti.</p></details>
+<details class="topic"><summary>Cybersecurity</summary><p>Valutiamo le vulnerabilità dei sistemi aziendali e definiamo con te come proteggere reti e dati, gestire i backup e ripristinare i servizi.</p></details>
+<details class="topic"><summary>Infrastrutture IT</summary><p>Progettiamo infrastrutture iperconvergenti per riunire risorse di calcolo e archiviazione, tenendo conto dei carichi di lavoro e delle esigenze di continuità.</p></details>
+</div>
+ </div>
+ <h3 class="product-title">I prodotti Hyperware</h3>
+ <div class="products"><article><h4>HyperBridge</h4><p>Collega le applicazioni cloud a dati, stampanti e documenti in azienda.</p></article><article><h4>BlueStorm</h4><p>Raccoglie e organizza gli ordini B2B di agenti e rivenditori.</p></article><article><h4>BuckStack</h4><p>Riunisce foto, segnalazioni e aggiornamenti sullo stesso intervento.</p></article><article><h4>EF Connect</h4><p>Collega Danea EasyFatt ai dispositivi industriali con flussi su misura.</p></article></div>
 </section>
-<section class="print-service shell" id="servizi">
-  <img src="assets/stampa3d-logo.svg" alt="Stampa3d" width="178" height="44" loading="lazy">
-  <div><h2>Stampa 3D su misura</h2><p>Prototipi da provare al banco, ricambi e piccole serie per privati e aziende. Puoi caricare un modello 3D o partire da un disegno.</p></div>
-  <a class="line-link" href="stampa-3d.html">Scopri il servizio di stampa 3D</a>
-</section>
+<section class="pale" id="soluzioni"><div class="shell section"><p class="kicker">Soluzioni integrate</p><h2>Il pezzo giusto. I dati che servono.</h2>
+<p class="lead">Cinque esempi da adattare ai tuoi prodotti e ai sistemi che usi in azienda.</p>
+<div class="tabs" role="tablist" aria-label="Esempi di applicazione" hidden><button role="tab" id="tab0" aria-controls="case0" aria-selected="true" tabindex="0">Macchinari</button><button role="tab" id="tab1" aria-controls="case1" aria-selected="false" tabindex="-1">Prototipi</button><button role="tab" id="tab2" aria-controls="case2" aria-selected="false" tabindex="-1">Magazzino</button><button role="tab" id="tab3" aria-controls="case3" aria-selected="false" tabindex="-1">Assistenza</button><button role="tab" id="tab4" aria-controls="case4" aria-selected="false" tabindex="-1">Retail</button></div>
+<article class="case night" id="case0" role="tabpanel" aria-labelledby="tab0" tabindex="0">
+<div><h3>Il manuale giusto, a bordo macchina.</h3><p>Una targa incisa con un tag NFC può aprire la scheda della singola macchina. Il manutentore trova istruzioni e ricambi per quella matricola.</p><a class="under-link" href="contatti.html?ambito=nfc#progetto">Proponi un progetto simile</a></div>
+<dl><div><dt>In officina</dt><dd>Targa incisa</dd></div><div><dt>Parte digitale</dt><dd>Tag NFC e scheda tecnica</dd></div></dl></article><article class="case night" id="case1" role="tabpanel" aria-labelledby="tab1" tabindex="0">
+<div><h3>Prova anche la parte digitale.</h3><p>Durante la prova di montaggio di un supporto stampato in 3D puoi verificare se il tag è raggiungibile e se la scheda mostra la revisione del modello che hai in mano.</p><a class="under-link" href="contatti.html?ambito=stampa#progetto">Proponi un progetto simile</a></div>
+<dl><div><dt>In officina</dt><dd>Supporto stampato in 3D</dd></div><div><dt>Parte digitale</dt><dd>Tag NFC e revisione del disegno</dd></div></dl></article><article class="case night" id="case2" role="tabpanel" aria-labelledby="tab2" tabindex="0">
+<div><h3>Dalla commessa all’etichetta.</h3><p>Quando cambia un ordine, HyperBridge può portare i dati del gestionale alla stampante di reparto. Chi prepara il materiale ritrova il codice della commessa sull’etichetta.</p><a class="under-link" href="contatti.html?ambito=software#progetto">Proponi un progetto simile</a></div>
+<dl><div><dt>In officina</dt><dd>Etichetta identificativa</dd></div><div><dt>Parte digitale</dt><dd>ERP, HyperBridge e stampante</dd></div></dl></article><article class="case night" id="case3" role="tabpanel" aria-labelledby="tab3" tabindex="0">
+<div><h3>Una foto, con la matricola.</h3><p>Il tag può aprire una segnalazione riferita al componente. In base al progetto, il tecnico aggiunge una foto e il team segue la richiesta tramite CRM o BuckStack.</p><a class="under-link" href="contatti.html?ambito=integrata#progetto">Proponi un progetto simile</a></div>
+<dl><div><dt>In officina</dt><dd>Tag sul componente</dd></div><div><dt>Parte digitale</dt><dd>CRM o BuckStack</dd></div></dl></article><article class="case night" id="case4" role="tabpanel" aria-labelledby="tab4" tabindex="0">
+<div><h3>L’espositore apre il catalogo.</h3><p>Un cliente avvicina il telefono al tag sul campione e consulta finiture e varianti. Il rivenditore può raccogliere l’ordine B2B con BlueStorm.</p><a class="under-link" href="contatti.html?ambito=integrata#progetto">Proponi un progetto simile</a></div>
+<dl><div><dt>In officina</dt><dd>Espositore personalizzato</dd></div><div><dt>Parte digitale</dt><dd>Tag NFC, catalogo e BlueStorm</dd></div></dl></article>
+<div class="more"><a href="soluzioni.html" class="under-link">Automazione e AI in produzione</a><a href="metodo.html" class="under-link">Il nostro metodo</a></div></div></section>
+<section class="contact-sheet shell section" id="contatti">
+  <div class="contact-intro"><p class="kicker">Contatti</p><h2>Parliamo del<br><em>tuo progetto.</em></h2><p class="summary">Basta una foto del pezzo, un disegno o una descrizione del problema. Partiamo da lì.</p>
+    <address><a href="mailto:info@samera.tech">info@samera.tech</a><a href="tel:+393500273037">+39 350 027 3037</a></address>
+  </div>
+  <div class="brief-sheet" id="progetto"><h2>Prepara la richiesta</h2><noscript><p>Per preparare un brief nel browser, attiva JavaScript oppure contattaci via email o telefono.</p></noscript>
+<form id="brief-form" hidden><div class="form-row"><label>Il tuo nome<input name="name" autocomplete="name" placeholder="Nome e cognome" required maxlength="100"></label><label>La tua azienda<input name="company" autocomplete="organization" placeholder="Nome dell’azienda" required maxlength="150"></label></div><label>Area di interesse<select name="interest" required><option value="">Seleziona un ambito</option><option>Produzione industriale</option><option>Stampa 3D</option><option>Tag NFC</option><option>Software e IT</option><option>Soluzione integrata</option><option>Monitoraggio di macchine e processi</option><option>IoT e macchine connesse</option><option>AI e controllo qualità</option><option>Automazione su misura</option><option>Un’idea da esplorare</option></select></label><label>Raccontaci la tua sfida<textarea name="challenge" rows="3" placeholder="Il problema da risolvere, l’idea da sviluppare, il risultato che immagini…" required minlength="10" maxlength="3000"></textarea></label><p class="form-note">I dati restano nel tuo browser e servono solo a creare il riepilogo. Nessun invio automatico.</p><button type="submit" class="button">Prepara il tuo brief</button><p id="form-status" role="status"></p></form></div></section>
 </main>
 <footer class="site-footer">
   <div class="shell foot-top">
     <a class="brand" href="index.html"><img src="assets/samera-logo-light.svg" alt="Samera" width="180" height="30"></a>
-    <address><a href="mailto:info@samera.tech">info@samera.tech</a><br><a href="tel:+393500273037">+39 350 027 3037</a></address>
+    <nav aria-label="Approfondimenti"><a href="stampa-3d.html">Stampa 3D</a><a href="metodo.html">Metodo</a><a href="soluzioni.html">Soluzioni</a><a href="contatti.html">Contatti</a></nav><address><a href="mailto:info@samera.tech">info@samera.tech</a><br><a href="tel:+393500273037">+39 350 027 3037</a></address>
     <p>Ste.Mar. S.r.l.<br>Via Trieste, 89/91 · 31020 San Vendemiano (TV)</p>
   </div>
-  <div class="shell foot-base">
+  <div class="shell foot-base footer-legal">
     <small>© <span id="year">2026</span> Samera · P.IVA 04543220265 · REA TV358501</small>
     <div><a href="cookie-policy.html#dati-brief">Privacy e dati</a><a href="cookie-policy.html">Cookie policy</a><button type="button" data-cookie-preferences hidden>Preferenze cookie</button></div>
   </div>
 </footer>
-
-<noscript><p class="cookie-noscript">JavaScript è disattivato. I caratteri esterni restano bloccati. <a href="cookie-policy.html">Cookie policy</a></p></noscript>
+<dialog id="brief-dialog" aria-labelledby="brief-title"><button class="dialog-close" aria-label="Chiudi riepilogo">×</button><h2 id="brief-title">Il tuo brief</h2><pre id="brief-preview"></pre><p class="form-note">Il brief è pronto da scaricare e condividere. Non è stato inviato a Samera.</p><div class="dialog-actions"><button class="button" id="download-brief">Scarica il brief</button><button class="under-link" id="copy-brief">Copia il testo</button></div><p id="copy-status" role="status"></p></dialog>
 </body>
 </html>
