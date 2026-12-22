@@ -1,4 +1,4 @@
-# Samera — Dalla materia al dato
+# Samera — Meccanica e software in armonia
 
 Sito in italiano realizzato con HTML, CSS e JavaScript, con file pronti per la pubblicazione nella cartella `dist`.
 
@@ -6,7 +6,11 @@ Sito in italiano realizzato con HTML, CSS e JavaScript, con file pronti per la p
 
 Esegui `python3 -m http.server 4173 --directory dist` dalla radice e apri `http://localhost:4173/`.
 
-La demo animata è in `src/model.js`. Per ricompilarla esegui `npm ci` e `npm run model`. Three.js viene servito dal sito solo all’apertura della demo. In assenza di WebGL 2 rimangono disponibili l’illustrazione e i tre passaggi. La lettura NFC e la scheda tecnica sono simulazioni locali.
+Il modello della homepage è in `src/model.js`. Per ricompilarlo esegui `npm ci` e `npm run model`. La pagina carica il codice di Three.js dal server del sito. La posizione di scorrimento controlla l’assemblaggio del giunto, con movimento ridotto se richiesto dal dispositivo. Il browser mostra un’immagine di riserva quando WebGL 2 è assente.
+
+## Ricerca e anteprime
+
+Gli indirizzi canonici fanno riferimento a `https://samera.tech/`. Aggiorna i metadati, le informazioni JSON-LD e `dist/sitemap.xml` quando cambia un indirizzo. Mantieni le risposte delle FAQ allineate al testo della homepage.
 
 ## Contenuti e interazioni
 
@@ -20,6 +24,6 @@ La versione del consenso (`2026-10-29.2`) è riportata nello script e nell’inf
 
 ## Direzione grafica
 
-Il logo Samera e la palette carta da zucchero e grigio accompagnano un percorso dalla produzione alle applicazioni software. La pagina iniziale integra i contenuti di `Samera-anteprima.html` e presenta Hyperware come divisione software di Samera. Le pagine di stampa 3D, metodo, automazione e AI, contatti e cookie rimangono disponibili ai rispettivi indirizzi.
+Il logo Samera e la palette carta da zucchero e grigio accompagnano un percorso dalla produzione alle applicazioni software. La pagina iniziale integra i contenuti di `Samera-anteprima.html` e illustra l’integrazione fra meccanica e software industriale. Le pagine di stampa 3D, metodo, automazione e AI, contatti e cookie rimangono disponibili ai rispettivi indirizzi.
 
 La sezione Soluzioni mostra cinque scenari illustrativi su progetto. Le immagini e il modello 3D rappresentano esempi, senza riferimenti a impianti o prodotti già consegnati. Origine delle risorse e prompt in `ASSETS.md`.

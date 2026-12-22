@@ -1,246 +1,281 @@
 import * as T from 'three';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const tau = Math.PI*2;
-const steel = 0x909fac, polymer=0x487698, graphite=0x192331, copper=0xd38857, light=0x85d4ff;
-const finish = (color,metalness=.88,roughness=.29)=>new T.MeshStandardMaterial({color,metalness,roughness});
-const metal=finish(steel), dark=finish(graphite,.45), blue=finish(polymer,.13,.48), winding=finish(copper,.7);
-const led=finish(light,.15);
-led.emissive.set(0x398bd3);
-function part(parent,geometry,mat,z=0,x=0,y=0) {
-  const mesh = new T.Mesh(geometry,mat);
+const tau = 2*Math.PI;
+const ease = (lo,hi,x)=>T.MathUtils.smoothstep(x,lo,hi);
+const mix = T.MathUtils.lerp;
+const finish=(color,metalness=.88,roughness=.29)=>new T.MeshStandardMaterial({color,metalness,roughness});
+const metal=finish(0xd0d8e2,.93,.25);
+const edge=finish(0xb7c7d7,.94,.17);
+const dark=finish(0x263344,.72,.36);
+const socket=finish(0x080f16,.24,.66);
+const blue=finish(0x5287b2,.29,.34);
+const copper=finish(0xd89161,.8,.25);
+const board=finish(0x183955,.43,.33);
+const light=new T.MeshBasicMaterial({color:0xaadfff});
+
+// Machining rings and directional grain break up the reflection on the turned faces.
+metal.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 localPos,vAxis;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nlocalPos=position;vAxis=normalMatrix*vec3(position.xy,0.001);');
+  shader.fragmentShader='varying vec3 localPos,vAxis;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    float r=length(localPos.xy);
+    float grain=fract(sin(dot(floor(localPos.xy*460.),vec2(12.45,46.84)))*16664.);
+    float ring=sin(316.*r+0.6*sin(172.*r));
+    float angle=atan(localPos.y,localPos.x);
+    float streak=abs(sin(angle*2.0+0.5));
+    float brushed=0.028*ring+0.055*(grain-0.5);
+    roughnessFactor+=brushed+0.07*streak;
+    diffuseColor.rgb*=0.80+0.13*streak+brushed;
+  `).replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+
+    vec3 turned=normalize(vAxis);
+    normal=normalize(normal+turned*0.095);
+
+  `);
+};
+
+// An equirectangular studio of long softboxes. No external HDR image or request.
+function studioMap() {
+  const w=768,h=384;
+  const pixels=new Float32Array(w*h*4);
+  const panels=[
+    [.06,.65,.015,.24,5.8],[.16,.54,.035,.28,1.4],[.32,.68,.014,.29,5.4],
+    [.49,.65,.060,.18,2.4],[.58,.71,.009,.22,7],[.67,.43,.019,.24,1.7],
+    [.795,.55,.055,.32,4.2],[.93,.62,.016,.32,8.5],[.50,.9,.5,.049,1.9],
+    [.5,.31,.52,.021,.64]
+  ];
+  for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++){
+    let p=.045;
+    for(const [u,v,a,b,intensity] of panels) {
+      const dx=Math.abs(x/w-u)/a,dy=Math.abs(y/h-v)/b;
+      if(dx<1.6&&dy<1.6)p+=intensity*(1-ease(.3,1.6,dx))*(1-ease(.4,1.5,dy));
+    }
+    pixels[k++]=p*.94;pixels[k++]=p;pixels[k++]=p*1.1+.04;pixels[k++]=1;
+  }
+  const map=new T.DataTexture(pixels,w,h,T.RGBAFormat,T.FloatType);
+  map.mapping=T.EquirectangularReflectionMapping;
+  map.needsUpdate=true;
+  return map;
+}
+function part(parent,geometry,mat,z=0,x=0,y=0){
+  const mesh=new T.Mesh(geometry,mat);
   mesh.position.set(x,y,z);
   parent.add(mesh);
   return mesh;
 }
-function drill(shape,r,x=0,y=0) {
+function circle(radius){
+  const path=new T.Shape();
+  path.absarc(0,0,radius,0,tau,false);
+  return path;
+}
+function bore(shape,r,x=0,y=0){
   const hole=new T.Path();
   hole.absarc(x,y,r,0,tau,true);
   shape.holes.push(hole);
 }
-function profile(parent,shape,depth,z,mat,bevel=.018) {
+function profile(parent,shape,depth,z,mat,bevel=.015,segments=32){
   return part(parent,new T.ExtrudeGeometry(shape,{
-    depth,curveSegments:36,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2
+    depth,curveSegments:segments,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2
   }),mat,z-depth/2);
 }
-function circle(radius) {
-  const s=new T.Shape();
-  s.absarc(0,0,radius,0,tau,false);
-  return s;
+function ring(parent,radius,tube,z,mat){
+  return part(parent,new T.TorusGeometry(radius,tube,8,128),mat,z);
 }
-function rim(parent,outer,inner,depth,z,mat) {
-  const s=circle(outer);
-  drill(s,inner);
-  return profile(parent,s,depth,z,mat,.012);
+function lathe(parent,points,material){
+  const geo=new T.LatheGeometry(points.map(([r,z])=>new T.Vector2(r,z)),144);
+  geo.rotateX(Math.PI/2);
+  return part(parent,geo,material);
 }
-function makeFlange(parent,side) {
-  const s=circle(1.46);
-  drill(s,.72);
-  for(let i=0;i<6;i++) {
-    const a=tau*i/6+Math.PI/6;
-    drill(s,.14,1.18*Math.cos(a),1.18*Math.sin(a));
+const holes=Array.from({length:6},(_,i)=>{
+  const a=tau*i/6+Math.PI/6;
+  return [1.18*Math.cos(a),1.18*Math.sin(a)];
+});
+function flange(parent,side){
+  const plate=circle(1.46);
+  bore(plate,.705);
+  for(const [x,y] of holes)bore(plate,.135,x,y);
+  profile(parent,plate,.36,0,metal,.024,48);
+  const bevel=side*.205;
+  for(const [x,y] of holes){
+    const trim=ring(parent,.135,.009,bevel,edge);
+    trim.position.set(x,y,bevel);
+    const liner=lathe(parent,[[.114,.176],[.114,-.176]],dark);
+    liner.position.set(x,y,0);
   }
-  profile(parent,s,.38,0,metal,.027);
-  rim(parent,.93,.72,.19,side*.3,metal);
-  rim(parent,1.459,1.396,.042,-side*.12,dark);
-  rim(parent,.837,.817,.007,side*.4,dark);
+  // Turned outer barrel, seal grooves and raised collar.
+  lathe(parent,[[1.46,-.203],[1.488,-.172],[1.488,.172],[1.46,.203]],edge);
+  for(const z of [-.126,-.099,.103])ring(parent,1.487,.006,z,dark);
+  ring(parent,1.433,.005,bevel,dark);
+  ring(parent,1.409,.004,bevel,edge);
+  const collar=new T.Group();
+  parent.add(collar);
+  if(side<0)collar.rotation.y=Math.PI;
+  lathe(collar,[[.70,.20],[.973,.20],[.95,.233],[.915,.24],[.915,.39],[.887,.418],[.707,.418],[.675,.385],[.675,.20]],edge);
+  ring(collar,.756,.009,.419,dark);
+  ring(collar,.857,.004,.419,metal);
+  lathe(parent,[[.674,.205],[.674,-.205]],dark);
 }
-function makeInsert(parent) {
+function insert(parent){
   const s=new T.Shape();
-  for(let i=0;i<8;i++) {
-    const a=i*tau/8;
-    for(const [angle,r] of [[-.35,.93],[-.23,.93],[-.18,1.28],[.18,1.28],[.23,.93],[.35,.93]]) {
+  for(let i=0;i<6;i++){
+    const a=i*tau/6;
+    for(const [angle,r] of [[-.505,.925],[-.335,.925],[-.25,1.302],[0,1.342],[.25,1.302],[.335,.925],[.505,.925]]) {
       const x=r*Math.cos(a+angle),y=r*Math.sin(a+angle);
-      if(!i && angle===-.35) s.moveTo(x,y);
+      if(!i && angle===-.505)s.moveTo(x,y);
       else s.lineTo(x,y);
     }
   }
   s.closePath();
-  drill(s,.605);
-  profile(parent,s,.32,0,blue,.047);
+  bore(s,.684);
+  profile(parent,s,.38,0,blue,.041);
+  ring(parent,.794,.007,.231,dark);
+  ring(parent,.825,.005,.231,edge);
 }
-function makeTag(parent) {
-  profile(parent,circle(.592),.235,0,dark,.009);
-  for(let j=0;j<5;j++)part(parent,new T.TorusGeometry(.595,.019,10,80),winding,(j-2)*.04);
-  profile(parent,circle(.59),.028,.137,dark,.01);
-  for(let j=0;j<3;j++){
-    const path=new T.CatmullRomCurve3(Array.from({length:13},(_,i)=>{
-      const a=i/12*1.52-.76,r=.15+j*.136;
-      return new T.Vector3(-.25+r*Math.cos(a),r*Math.sin(a),.173);
-    }));
-    part(parent,new T.TubeGeometry(path,16,.028,8,false),led);
+function encoder(parent){
+  profile(parent,circle(.598),.25,0,dark,.009);
+  for(let i=-3;i<=3;i++)ring(parent,.601,.016,i*.035,copper);
+  profile(parent,circle(.58),.028,.137,board,.008);
+  ring(parent,.54,.011,.16,copper);
+  ring(parent,.505,.006,.16,light);
+  const chip=part(parent,new T.BoxGeometry(.37,.37,.065),socket,.187);
+  chip.rotation.z=.05;
+  for(let i=0;i<4;i++){
+    const pins=new T.Group();
+    pins.rotation.z=i*tau/4+.05;
+    parent.add(pins);
+    for(let k=-2;k<=2;k++){
+      const len=.09+.055*(2-Math.abs(k));
+      part(pins,new T.BoxGeometry(.016,len,.012),copper,.169,k*.066,.20+len/2);
+      part(pins,new T.BoxGeometry(.033,.06,.02),edge,.18,k*.066,.204);
+    }
+    part(pins,new T.BoxGeometry(.07,.135,.041),edge,.179,.26,.27);
   }
+  for(const x of [-.082,0,.082])part(parent,new T.BoxGeometry(.033,.172,.008),light,.222,x,0).rotation.z=-.25;
 }
-function makeScrews(parent) {
-  const head=circle(.157), hex=new T.Path();
+function screws(parent){
+  const bolt=new T.Group();
+  const head=circle(.157),hex=new T.Path();
   for(let i=0;i<=6;i++){
-    const x=.074*Math.cos(i*tau/6), y=.074*Math.sin(i*tau/6);
+    const x=.079*Math.cos(i*tau/6),y=.079*Math.sin(i*tau/6);
     if(!i)hex.moveTo(x,y);else hex.lineTo(x,y);
   }
   head.holes.push(hex);
-  for(let i=0;i<6;i++){
-    const a=tau*i/6+Math.PI/6;
-    const bolt=new T.Group();
-    parent.add(bolt);
-    bolt.position.set(1.18*Math.cos(a),1.18*Math.sin(a),0);
-    profile(bolt,head,.14,.08,metal,.008);
-    profile(bolt,circle(.10),.35,-.18,dark,.007);
-    for(let k=0;k<8;k++)part(bolt,new T.TorusGeometry(.1,.011,5,20),metal,-.04*k-.04);
+  profile(bolt,head,.14,.08,metal,.009,20);
+  profile(bolt,circle(.088),.02,.08,socket,.004,12);
+  profile(bolt,circle(.084),1.06,-.53,edge,.007,12);
+  const thread=new T.TorusGeometry(.084,.011,5,20);
+  for(let i=0;i<14;i++)part(bolt,thread,dark,-.036*i-.55);
+  for(const [x,y] of holes){
+    const copy=bolt.clone();
+    copy.position.set(x,y,0);
+    parent.add(copy);
   }
 }
-export function createViewer(dialog) {
-  const host=dialog.querySelector('#canvas-host');
-  const poster=dialog.querySelector('#model-poster');
-  const controls=dialog.querySelector('.model-controls');
-  const rotate=dialog.querySelector('#rotate');
-  const assemble=dialog.querySelector('#assemble');
-  const state=dialog.querySelector('#model-state');
-  const canvas=document.createElement('canvas');
+function createViewer(){
+  const track=document.querySelector('.assembly-track');
+  const pin=track.querySelector('.assembly-pin');
+  const canvas=track.querySelector('canvas');
+  const mast=document.querySelector('.mast');
+  const note=track.querySelector('.motion-note');
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
-  if(!gl) throw Error('WebGL unavailable');
+  if(!gl)return;
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.8));
   renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=.86;
-  const scene=new T.Scene(), camera=new T.OrthographicCamera(-4,4,4,-4,.1,80);
-  camera.position.z=15;
-  const studio=new RoomEnvironment();
+  renderer.toneMappingExposure=.92;
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(-4,4,4,-4,.1,80);
+  camera.position.z=16;
+  const studio=studioMap();
   const pmrem=new T.PMREMGenerator(renderer);
-  scene.environment=pmrem.fromScene(studio,.035).texture;
+  scene.environment=pmrem.fromEquirectangular(studio).texture;
   studio.dispose();
   pmrem.dispose();
-  scene.environmentIntensity=.68;
-  for(const [x,y,z,power,color] of [[2,6,5,2,0xffffff],[-3,1,-2,3,0xb7d9ff],[-5,1,2,1.6,0xc0d9fc]]) {
+  scene.environmentIntensity=.96;
+  for(const [x,y,z,power,color] of [[2,5,6,2.1,0xffffff],[-3,1,-2,3,0xb7d9ff],[-5,1,1,1.3,0xc0d9fc]]){
     const l=new T.DirectionalLight(color,power);
     l.position.set(x,y,z);
     scene.add(l);
   }
   const root=new T.Group();
   scene.add(root);
-  const parts=Array.from({length:5},()=>new T.Group());
-  root.add(...parts);
-  makeFlange(parts[0],-1);
-  makeTag(parts[1]);
-  makeInsert(parts[2]);
-  makeFlange(parts[3],1);
-  makeScrews(parts[4]);
-  const pulses=Array.from({length:3},()=>part(parts[1],new T.TorusGeometry(1,.007,6,100),new T.MeshBasicMaterial({color:light,transparent:true}),.19));
-  const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let frame=0, last=0, spin=false, closed=false, drag, stage=0, waveEnd=0;
-  const pose={turn:-.48,tilt:.15,roll:.37,gap:0,zoom:1,tag:0};
-  const target={...pose};
-  const home=[-.432,0,0,.432,.655], exploded=[-2.27,-1.02,.16,1.62,2.52];
-  function request(){
-    if(!frame && dialog.open) frame=requestAnimationFrame(draw);
+  const [back,sensor,hub,front,bolts]=Array.from({length:5},()=>new T.Group());
+  root.add(back,sensor,hub,front,bolts);
+  flange(back,-1);flange(front,1);
+  insert(hub);encoder(sensor);screws(bolts);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0,progress=0,desired=0,last=0,top=0,travel=1;
+  function paint(p){
+    // Flanges meet before the bolts seat. Reversing the scroll reverses every joint.
+    const closing=ease(0,.40,p)-ease(.6,1,p);
+    const seat=ease(.31,.48,p)-ease(.52,.69,p);
+    const open=1-closing;
+    const turn=-1.05+.47*closing+.08*Math.sin(p*tau);
+    root.rotation.set(.02+.13*closing,turn,.35-.24*closing,'ZXY');
+    root.rotateZ(.18+.64*p);
+    back.position.z=-.438-2.37*open;
+    sensor.position.z=-1.36*open;
+    hub.position.z=.06*open;
+    front.position.z=.438+.91*open;
+    bolts.position.z=front.position.z+.206+1.23*(1-seat);
+    for(const bolt of bolts.children)bolt.rotation.z=seat*2*tau;
+    const scale=1+.44*seat;
+    root.scale.setScalar(scale);
+    root.position.set(.03,-.01+.12*open,0);
+    renderer.render(scene,camera);
+    note.style.opacity=String(1-ease(0,.16,p));
   }
-  function draw(now){
+  function tick(now){
     frame=0;
-    if(!dialog.open)return;
     const dt=Math.min(.05,(now-last)/1000);
     last=now;
-    let pending=false;
-    if(spin)target.turn+=dt*.68;
-    for(const k in pose){
-      const diff=target[k]-pose[k];
-      if(Math.abs(diff)<.0008||motion.matches)pose[k]=target[k];
-      else {pose[k]+=diff*(1-Math.exp(-dt*5.2));pending=true}
-    }
-    const {turn,tilt,roll,gap,zoom,tag}=pose;
-    root.rotation.set(tilt,turn,roll,'ZXY');
-    parts.forEach((part,i)=>{
-      part.position.z=home[i]+gap*(exploded[i]-home[i]);
-      part.visible=i===1||tag<.985;
-      part.scale.setScalar(i===1?1+tag*.72:1-tag*tag);
-      if(i!==1)part.position.z+=(i===0?-1:1)*tag*3.5;
-    });
-    root.position.copy(new T.Vector3(0,0,tag*1.02).applyEuler(root.rotation));
-    camera.zoom=zoom;
-    camera.updateProjectionMatrix();
-    pulses.forEach((pulse,i)=>{
-      const t=1-(waveEnd-now)/1450-i*.17;
-      pulse.visible=stage===2&&t>=0&&t<1&&!motion.matches;
-      if(pulse.visible){
-        pulse.scale.setScalar(.6+t*.65);
-        pulse.material.opacity=1-t;
-      }
-    });
-    renderer.render(scene,camera);
-    if(spin||pending||now<waveEnd)request();
+    progress=mix(progress,desired,1-Math.exp(-dt*13));
+    if(Math.abs(desired-progress)<.0006)progress=desired;
+    paint(progress);
+    if(progress!==desired)frame=requestAnimationFrame(tick);
   }
-  function resize(){
-    const w=host.clientWidth,h=host.clientHeight;
+  function update(){
+    const next=reduced.matches?0:T.MathUtils.clamp((scrollY-top)/travel,0,1);
+    if(next===desired)return;
+    desired=next;
+    if(!frame)frame=requestAnimationFrame(tick);
+  }
+  function layout(){
+    const {width:w,height:h}=canvas.getBoundingClientRect();
     if(!w||!h)return;
-    renderer.setSize(w,h);
-    const half=Math.max(3.12,3.95*h/w);
+    const offset=Math.min(mast.offsetHeight,innerHeight-track.querySelector('.hero').offsetHeight);
+    pin.style.setProperty('--pin-top',offset+'px');
+    top=track.getBoundingClientRect().top+scrollY-offset;
+    travel=Math.max(1,track.offsetHeight-pin.offsetHeight);
+    renderer.setSize(w,h,false);
+    const half=Math.max(2.57,3.55*h/w);
     camera.top=half;camera.bottom=-half;camera.left=-half*w/h;camera.right=-camera.left;
-    request();
+    camera.updateProjectionMatrix();
+    update();
+    progress=desired;
+    paint(progress);
   }
-  function setSpin(value){
-    spin=value;
-    rotate.setAttribute('aria-pressed',String(value));
-    request();
+  const observer=new ResizeObserver(layout);
+  function enable(){
+    track.classList.add('has-model');
+    layout();
+    observer.observe(canvas);
+    observer.observe(track);
+    window.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('resize',layout);
+    reduced.addEventListener('change',layout);
   }
-  function setClosed(value){
-    closed=value;
-    target.gap=closed?0:1;
-    target.zoom=closed?1.26:1;
-    assemble.textContent=closed?'Separa':'Assembla';
-    assemble.setAttribute('aria-pressed',String(value));
-    request();
+  function disable(){
+    cancelAnimationFrame(frame);frame=0;
+    track.classList.remove('has-model');
+    observer.disconnect();
+    window.removeEventListener('scroll',update);
+    window.removeEventListener('resize',layout);
+    reduced.removeEventListener('change',layout);
   }
-  function focus(n,start=false) {
-    stage=n;
-    setSpin(false);
-    setClosed(false);
-    assemble.hidden=n!==0;
-    if(start)Object.assign(pose,{gap:0,turn:-.48,tag:0,zoom:1.26});
-    Object.assign(target,n===0?{turn:-.98,tilt:.08,roll:.4,zoom:1,tag:0}:
-      {turn:n===1?-.7:-.2,tilt:.04,roll:.04,zoom:1.48,tag:1});
-    waveEnd=n===2&&!motion.matches?performance.now()+2000:0;
-    resize();
-  }
-  canvas.setAttribute('aria-label','Giunto 3D. Usa i tasti freccia per ruotarlo.');
-  canvas.tabIndex=0;
-  canvas.addEventListener('pointerdown',e=>{
-    drag=[e.clientX,e.clientY];
-    canvas.setPointerCapture(e.pointerId);
-    setSpin(false);
-  });
-  canvas.onlostpointercapture=()=>drag=null;
-  canvas.addEventListener('pointermove',e=>{
-    if(!drag)return;
-    target.turn+=(e.clientX-drag[0])*.012;
-    target.tilt+=(e.clientY-drag[1])*.012;
-    drag=[e.clientX,e.clientY];
-    request();
-  });
-  canvas.addEventListener('keydown',e=>{
-    if(!e.key.startsWith('Arrow'))return;
-    e.preventDefault();
-    setSpin(false);
-    target.turn+=.18*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
-    target.tilt+=.18*((e.key==='ArrowDown')-(e.key==='ArrowUp'));
-    request();
-  });
-  rotate.onclick=()=>setSpin(!spin);
-  assemble.onclick=()=>setClosed(!closed);
-  dialog.querySelector('#reset').onclick=()=>focus(stage);
-  canvas.addEventListener('webglcontextlost',()=>{
-    stop();
-    poster.hidden=false;
-    controls.hidden=true;
-    state.textContent='Vista illustrata';
-  });
-  function stop(){
-    setSpin(false);
-    cancelAnimationFrame(frame);
-    frame=0;
-  }
-  const observer=new ResizeObserver(resize);
-  observer.observe(host);
-  host.append(canvas);
-  controls.hidden=false;
-  poster.hidden=true;
-  state.textContent='Trascina per ruotare';
-  return {focus,stop};
+  canvas.addEventListener('webglcontextlost',disable);
+  canvas.addEventListener('webglcontextrestored',enable);
+  try{enable()}catch(error){disable();throw error}
 }
+try{createViewer()}catch(error){console.warn('Samera 3D',error.message)}

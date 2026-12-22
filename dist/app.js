@@ -60,50 +60,7 @@ if (document.body.classList.contains('homepage')) {
   window.addEventListener('scroll',highlight,{passive:true});
   highlight();
 
-  const dialog = document.querySelector('#explorer');
-  const steps = [...dialog.querySelectorAll('.steps button')];
-  const panels = [...dialog.querySelectorAll('.stage')];
-  const status = dialog.querySelector('#model-state');
-  let model, loading, stage = 0;
-  function showStage(n) {
-    stage = n;
-    steps.forEach((step,i) => {
-      step.setAttribute('aria-pressed',String(i===n));
-      panels[i].hidden = i!==n;
-    });
-    model?.focus(n);
-  }
-  steps.forEach((button,i)=>button.onclick = ()=>showStage(i));
-  dialog.querySelectorAll('[data-stage]').forEach(button => button.onclick = () => {
-    showStage(Number(button.dataset.stage));
-    steps[stage].focus({preventScroll:true});
-  });
-  dialog.querySelector('.dialog-close').onclick = () => dialog.close();
-  dialog.addEventListener('close',()=>model?.stop());
-  document.querySelectorAll('[data-explore]').forEach(button => {
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      dialog.showModal();
-      dialog.scrollTop = 0;
-      showStage(Number(button.dataset.explore));
-      if (model) return;
-      try {
-        loading ??= new Promise((resolve,reject) => {
-          const script = document.createElement('script');
-          script.src = 'model.js?v=2';
-          script.onload = () => resolve(window.Samera3D);
-          script.onerror = () => reject(new Error('Modello 3D non disponibile'));
-          document.head.append(script);
-        }).then(module => module.createViewer(dialog));
-        model = await loading;
-        if (dialog.open) model.focus(stage,true);
-      } catch (error) {
-        console.warn("Samera 3D",error.message);
-        loading = null;
-        status.textContent = 'Vista illustrata · Seleziona le tre fasi';
-      }
-    });
-  });
+  if (location.hash === '#nfc') location.replace('#integrazione');
 }
 const filters = document.querySelectorAll('[data-filter]');
 if (filters.length) document.querySelector('#filter-panel').hidden = false;
@@ -117,7 +74,7 @@ filters.forEach(button => button.addEventListener('click', () => {
 const interest = document.querySelector('[name=interest]');
 if (interest) {
   const interests = {
-    produzione:'Produzione industriale', stampa:'Stampa 3D', nfc:'Tag NFC',
+    produzione:'Produzione industriale', stampa:'Stampa 3D', nfc:'Connettività industriale',
     software:'Software e IT', integrata:'Soluzione integrata',
     monitoraggio: 'Monitoraggio di macchine e processi',
     connessione: 'IoT e macchine connesse', qualita: 'AI e controllo qualità', automazione: 'Automazione su misura'
