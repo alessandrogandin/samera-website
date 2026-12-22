@@ -88,10 +88,17 @@ if (document.body.classList.contains('homepage')) {
       showStage(Number(button.dataset.explore));
       if (model) return;
       try {
-        loading ??= import('./model.js').then(module=>module.createViewer(dialog));
+        loading ??= new Promise((resolve,reject) => {
+          const script = document.createElement('script');
+          script.src = 'model.js?v=2';
+          script.onload = () => resolve(window.Samera3D);
+          script.onerror = () => reject(new Error('Modello 3D non disponibile'));
+          document.head.append(script);
+        }).then(module => module.createViewer(dialog));
         model = await loading;
         if (dialog.open) model.focus(stage,true);
-      } catch {
+      } catch (error) {
+        console.warn("Samera 3D",error.message);
         loading = null;
         status.textContent = 'Vista illustrata · Seleziona le tre fasi';
       }

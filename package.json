@@ -2,7 +2,7 @@
   "name": "samera-website",
   "private": true,
   "scripts": {
-    "model": "esbuild src/model.js --bundle --target=es2015 --supported:template-literal=false --format=esm --minify --outfile=dist/model.js --legal-comments=linked"
+    "model": "esbuild src/model.js --bundle --target=es2015 --supported:template-literal=false --format=iife --global-name=Samera3D --minify --outfile=dist/model.js --legal-comments=linked"
   },
   "devDependencies": {
     "three": "0.176.0",
